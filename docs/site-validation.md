@@ -15,12 +15,12 @@ The Myosotis community site remains a build-free static asset site at deployment
 The CSS-only consumer pins `@micrantha/phyllotaxis@0.1.0-alpha.3` in the npm manifest and lockfile. Refresh the vendored assets only from the exact approved release after integrity verification:
 
 ```sh
-npm ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund
+npm ci --ignore-scripts --no-audit --no-fund
 cmp node_modules/@micrantha/phyllotaxis/dist/chroma.css web/assets/phyllotaxis/chroma.css
 cmp node_modules/@micrantha/phyllotaxis/LICENSE web/assets/phyllotaxis/LICENSE.txt
 ```
 
-The unused React peer is not installed because only static CSS and its license are consumed. The existing Worker continues to serve `web/` directly; no build command, deployment configuration, script permission or external font is required. The Utility profile follows the OS light/dark preference.
+The unused React peer is not installed because only static CSS and its license are consumed. The repository-local `.npmrc` records the peer policy used to create the lockfile, so the Cloudflare Workers Builds automatic `npm clean-install --progress=false` command can use it unchanged. Verify that command with npm 10.9.2 from `web/` (the configured build root) using an isolated npm configuration before promoting dependency changes. The existing Worker continues to serve `web/` directly; no build command, deployment configuration, script permission or external font is required. The Utility profile follows the OS light/dark preference.
 
 ## Local validation
 
