@@ -173,6 +173,11 @@ for required in (
         fail(f"{css_path.relative_to(ROOT)} missing required accessibility contract: {required}")
 
 # Bind the shipped static assets to the independently acquired package receipt.
+# Match Cloudflare's unflagged npm clean-install to the CSS-only lockfile.
+npmrc = ROOT / ".npmrc"
+if not npmrc.is_file() or [line.strip() for line in npmrc.read_text(encoding="utf-8").splitlines() if line.strip() and not line.lstrip().startswith("#")] != ["legacy-peer-deps=true"]:
+    fail("CSS-only Phyllotaxis lockfile requires the repository-local legacy peer policy")
+
 package_name = "@micrantha/phyllotaxis"
 version = "0.1.0-alpha.3"
 manifest = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
