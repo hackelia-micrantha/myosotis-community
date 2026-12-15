@@ -15,7 +15,9 @@ ROUTES = {
     "": "Field-Operated AI,",
     "whitepaper.html": "Myosotis Design Summary",
     "threat-model.html": "Myosotis Threat Model",
-    "assets/styles.css": "--bg: #0d1110",
+    "assets/styles.css": "--myosotis-surface-blue",
+    "assets/phyllotaxis/chroma.css": "--pt-chroma-dark-canvas",
+    "assets/phyllotaxis/LICENSE.txt": "Apache License",
     "provenance.json": "\"project\": \"Myosotis\"",
     "claims.json": "MYO-WEB-INDEX-STATE",
     "provenance.schema.json": "Myosotis public provenance manifest",
@@ -69,7 +71,7 @@ def validate(base: str) -> None:
         raise AssertionError("deployed claims.json does not match checked-out main")
 
     if args.verify_static_assets:
-        for asset in ("index.html", "whitepaper.html", "threat-model.html", "assets/styles.css"):
+        for asset in ("index.html", "whitepaper.html", "threat-model.html", "assets/styles.css", "assets/phyllotaxis/chroma.css", "assets/phyllotaxis/LICENSE.txt"):
             expected = (ROOT / "web" / asset).read_text(encoding="utf-8")
             actual = fetch(urljoin(base, asset))[3]
             if actual != expected:

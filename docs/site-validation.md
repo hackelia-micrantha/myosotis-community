@@ -1,6 +1,6 @@
 # Public site validation
 
-The Myosotis community site remains a build-free static asset site, but validation is executable and reproducible.
+The Myosotis community site remains a build-free static asset site at deployment time. Its shared Chroma CSS and license are checked-in, byte-for-byte assets from the pinned npm release; no browser JavaScript or runtime npm dependency is used.
 
 ## Toolchain authority
 
@@ -9,6 +9,18 @@ The Myosotis community site remains a build-free static asset site, but validati
 - `web/_headers` owns static response security headers.
 - `.github/workflows/site-validation.yml` is the required validation workflow.
 - Cloudflare's existing Git integration remains the deployment authority; validation has no deployment credentials.
+
+## Phyllotaxis dependency
+
+The CSS-only consumer pins `@micrantha/phyllotaxis@0.1.0-alpha.3` in the npm manifest and lockfile. Refresh the vendored assets only from the exact approved release after integrity verification:
+
+```sh
+npm ci --ignore-scripts --legacy-peer-deps --no-audit --no-fund
+cmp node_modules/@micrantha/phyllotaxis/dist/chroma.css web/assets/phyllotaxis/chroma.css
+cmp node_modules/@micrantha/phyllotaxis/LICENSE web/assets/phyllotaxis/LICENSE.txt
+```
+
+The unused React peer is not installed because only static CSS and its license are consumed. The existing Worker continues to serve `web/` directly; no build command, deployment configuration, script permission or external font is required. The Utility profile follows the OS light/dark preference.
 
 ## Local validation
 
@@ -43,8 +55,8 @@ CI also runs Gitleaks against repository history and validates:
 - no private canonical repository URL in deployed web content;
 - unexpired `security.txt`;
 - local asset/fragment integrity;
-- the declared control-site presentation and local-only asset boundary;
-- WCAG AA contrast for the control palette's primary text, muted text, and accent tokens;
+- the declared Utility profile and local-only, script-free asset boundary;
+- WCAG AA contrast for Utility text, muted text, links and consumer section colors in both schemes;
 - parseable HTML/CSS and root Wrangler asset configuration;
 - read-only workflow permission and immutable third-party action pins;
 - static security-header policy;
@@ -71,6 +83,6 @@ This separates deployment validity from zone security handling without adding de
 
 ## Presentation A/B branches
 
-The production control on `main` intentionally uses the pre-Phyllotaxis presentation while retaining later accessibility, provenance, and security controls.
+The production control on `main` intentionally uses the pre-Phyllotaxis presentation until the #16 visual acceptance and promotion gates are satisfied. This candidate is prepared from the current control with the presentation-only changes from #17, using the pinned Chroma assets. The newer Worker/WAF verification behavior remains intact.
 
 The Phyllotaxis B treatment is preserved on `ab/phyllotaxis-b`. Preview/deployment systems may use that branch for visual comparison without adding runtime experiment logic to the public site.

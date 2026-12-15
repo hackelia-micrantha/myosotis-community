@@ -1,0 +1,151 @@
+:root {
+  color-scheme: light dark;
+}
+
+:root,
+[data-phyllotaxis-profile="utility"] {
+  --phyllotaxis-space-none: 0;
+  --phyllotaxis-space-xs: 0.25rem;
+  --phyllotaxis-space-sm: 0.5rem;
+  --phyllotaxis-space-md: 1rem;
+  --phyllotaxis-space-lg: 1.5rem;
+  --phyllotaxis-space-xl: 2rem;
+  --phyllotaxis-gutter-page: 1rem;
+  --phyllotaxis-content-width-narrow: 46rem;
+  --phyllotaxis-content-width-readable: 70rem;
+  --phyllotaxis-content-width-wide: 82rem;
+  --phyllotaxis-content-width-full: 100%;
+
+  --phyllotaxis-font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --phyllotaxis-font-display: var(--phyllotaxis-font-body);
+  --phyllotaxis-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --phyllotaxis-type-body-size: 1rem;
+  --phyllotaxis-type-body-line-height: 1.45;
+  --phyllotaxis-type-title-size: 1.75rem;
+  --phyllotaxis-type-title-line-height: 1.15;
+  --phyllotaxis-type-title-weight: 700;
+  --phyllotaxis-type-heading-size: 1.25rem;
+  --phyllotaxis-type-heading-line-height: 1.25;
+  --phyllotaxis-type-heading-weight: 700;
+  --phyllotaxis-type-meta-size: 0.875rem;
+  --phyllotaxis-type-meta-line-height: 1.35;
+  --phyllotaxis-type-caption-size: 0.875rem;
+  --phyllotaxis-type-caption-line-height: 1.4;
+
+  --pt-chroma-light-canvas: #ffffff;
+  --pt-chroma-light-surface: #f5f5f5;
+  --pt-chroma-light-text: #111111;
+  --pt-chroma-light-text-muted: #555555;
+  --pt-chroma-light-border: #a0a0a0;
+  --pt-chroma-light-link: #0000ee;
+  --pt-chroma-light-link-visited: #551a8b;
+  --pt-chroma-light-focus: #111111;
+  --pt-chroma-light-selection: #cfe3ff;
+  --pt-chroma-light-selection-text: #111111;
+
+  --pt-chroma-dark-canvas: #111111;
+  --pt-chroma-dark-surface: #1b1b1b;
+  --pt-chroma-dark-text: #eeeeee;
+  --pt-chroma-dark-text-muted: #bbbbbb;
+  --pt-chroma-dark-border: #666666;
+  --pt-chroma-dark-link: #8ab4f8;
+  --pt-chroma-dark-link-visited: #c58af9;
+  --pt-chroma-dark-focus: #ffffff;
+  --pt-chroma-dark-selection: #294a70;
+  --pt-chroma-dark-selection-text: #ffffff;
+
+  --phyllotaxis-color-canvas: light-dark(var(--pt-chroma-light-canvas), var(--pt-chroma-dark-canvas));
+  --phyllotaxis-color-surface: light-dark(var(--pt-chroma-light-surface), var(--pt-chroma-dark-surface));
+  --phyllotaxis-color-text: light-dark(var(--pt-chroma-light-text), var(--pt-chroma-dark-text));
+  --phyllotaxis-color-text-muted: light-dark(var(--pt-chroma-light-text-muted), var(--pt-chroma-dark-text-muted));
+  --phyllotaxis-color-border: light-dark(var(--pt-chroma-light-border), var(--pt-chroma-dark-border));
+  --phyllotaxis-color-link: light-dark(var(--pt-chroma-light-link), var(--pt-chroma-dark-link));
+  --phyllotaxis-color-link-visited: light-dark(var(--pt-chroma-light-link-visited), var(--pt-chroma-dark-link-visited));
+  --phyllotaxis-color-focus: light-dark(var(--pt-chroma-light-focus), var(--pt-chroma-dark-focus));
+  --phyllotaxis-color-selection: light-dark(var(--pt-chroma-light-selection), var(--pt-chroma-dark-selection));
+  --phyllotaxis-color-selection-text: light-dark(var(--pt-chroma-light-selection-text), var(--pt-chroma-dark-selection-text));
+}
+
+[data-phyllotaxis-profile="editorial"] {
+  --phyllotaxis-space-none: 0;
+  --phyllotaxis-space-xs: 0.375rem;
+  --phyllotaxis-space-sm: 0.75rem;
+  --phyllotaxis-space-md: 1rem;
+  --phyllotaxis-space-lg: 1.5rem;
+  --phyllotaxis-space-xl: 2.25rem;
+  --phyllotaxis-gutter-page: 1.25rem;
+  --phyllotaxis-content-width-narrow: 34rem;
+  --phyllotaxis-content-width-readable: 44rem;
+  --phyllotaxis-content-width-wide: 68rem;
+  --phyllotaxis-content-width-full: 100%;
+
+  --phyllotaxis-font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --phyllotaxis-font-display: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  --phyllotaxis-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --phyllotaxis-type-body-size: 1.0625rem;
+  --phyllotaxis-type-body-line-height: 1.7;
+  --phyllotaxis-type-title-size: 2.5rem;
+  --phyllotaxis-type-title-line-height: 1.1;
+  --phyllotaxis-type-title-weight: 700;
+  --phyllotaxis-type-heading-size: 1.625rem;
+  --phyllotaxis-type-heading-line-height: 1.25;
+  --phyllotaxis-type-heading-weight: 700;
+  --phyllotaxis-type-meta-size: 0.875rem;
+  --phyllotaxis-type-meta-line-height: 1.4;
+  --phyllotaxis-type-caption-size: 0.9375rem;
+  --phyllotaxis-type-caption-line-height: 1.45;
+
+  --pt-chroma-light-canvas: #fdfcf8;
+  --pt-chroma-light-surface: #f4f0e8;
+  --pt-chroma-light-text: #1f2528;
+  --pt-chroma-light-text-muted: #5f6a6f;
+  --pt-chroma-light-border: #d7d0c4;
+  --pt-chroma-light-link: #075a80;
+  --pt-chroma-light-link-visited: #6d4b7e;
+  --pt-chroma-light-focus: #8a3500;
+  --pt-chroma-light-selection: #d9e8ef;
+  --pt-chroma-light-selection-text: #1f2528;
+
+  --pt-chroma-dark-canvas: #0f1618;
+  --pt-chroma-dark-surface: #172126;
+  --pt-chroma-dark-text: #e8e3d8;
+  --pt-chroma-dark-text-muted: #b1aaa0;
+  --pt-chroma-dark-border: #3c494e;
+  --pt-chroma-dark-link: #7cc4e4;
+  --pt-chroma-dark-link-visited: #c2a5d6;
+  --pt-chroma-dark-focus: #f4c15d;
+  --pt-chroma-dark-selection: #264956;
+  --pt-chroma-dark-selection-text: #ffffff;
+
+  --phyllotaxis-color-canvas: light-dark(var(--pt-chroma-light-canvas), var(--pt-chroma-dark-canvas));
+  --phyllotaxis-color-surface: light-dark(var(--pt-chroma-light-surface), var(--pt-chroma-dark-surface));
+  --phyllotaxis-color-text: light-dark(var(--pt-chroma-light-text), var(--pt-chroma-dark-text));
+  --phyllotaxis-color-text-muted: light-dark(var(--pt-chroma-light-text-muted), var(--pt-chroma-dark-text-muted));
+  --phyllotaxis-color-border: light-dark(var(--pt-chroma-light-border), var(--pt-chroma-dark-border));
+  --phyllotaxis-color-link: light-dark(var(--pt-chroma-light-link), var(--pt-chroma-dark-link));
+  --phyllotaxis-color-link-visited: light-dark(var(--pt-chroma-light-link-visited), var(--pt-chroma-dark-link-visited));
+  --phyllotaxis-color-focus: light-dark(var(--pt-chroma-light-focus), var(--pt-chroma-dark-focus));
+  --phyllotaxis-color-selection: light-dark(var(--pt-chroma-light-selection), var(--pt-chroma-dark-selection));
+  --phyllotaxis-color-selection-text: light-dark(var(--pt-chroma-light-selection-text), var(--pt-chroma-dark-selection-text));
+}
+
+:where(:root, [data-phyllotaxis-profile], [data-phyllotaxis-scheme]) {
+  background-color: var(--phyllotaxis-color-canvas);
+  color: var(--phyllotaxis-color-text);
+  font-family: var(--phyllotaxis-font-body);
+  font-size: var(--phyllotaxis-type-body-size);
+  line-height: var(--phyllotaxis-type-body-line-height);
+}
+
+:where(:root, [data-phyllotaxis-profile], [data-phyllotaxis-scheme]) ::selection {
+  background-color: var(--phyllotaxis-color-selection);
+  color: var(--phyllotaxis-color-selection-text);
+}
+
+[data-phyllotaxis-scheme="light"] {
+  color-scheme: light;
+}
+
+[data-phyllotaxis-scheme="dark"] {
+  color-scheme: dark;
+}

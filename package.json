@@ -1,0 +1,8 @@
+{
+  "name": "myosotis-community-site",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@micrantha/phyllotaxis": "0.1.0-alpha.3"
+  }
+}

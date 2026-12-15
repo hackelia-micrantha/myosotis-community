@@ -9,6 +9,7 @@ from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support.ui import WebDriverWait
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4173/"
 ROUTES = {
@@ -38,7 +39,7 @@ def driver(width: int, height: int):
     )
 
 
-def check_route(browser, route: str, expected_heading: str) -> None:
+def check_route(browser, route: str, expected_heading: str, scheme: str, width: int) -> None:
     browser.get(urljoin(BASE, route))
     heading = browser.find_element("css selector", "h1")
     assert expected_heading in heading.text.replace("\n", " "), (route, heading.text)
@@ -48,6 +49,17 @@ def check_route(browser, route: str, expected_heading: str) -> None:
         "return document.documentElement.scrollWidth <= document.documentElement.clientWidth"
     )
     assert contained, f"{route} overflows the viewport"
+
+    actual_width = browser.execute_script("return document.documentElement.clientWidth")
+    assert actual_width == width, (route, actual_width, width)
+
+    theme = browser.execute_script(
+        "return [matchMedia('(prefers-color-scheme: dark)').matches,"
+        "getComputedStyle(document.documentElement).backgroundColor,"
+        "document.scripts.length, document.styleSheets.length]"
+    )
+    expected_canvas = "rgb(17, 17, 17)" if scheme == "dark" else "rgb(255, 255, 255)"
+    assert theme == [scheme == "dark", expected_canvas, 0, 2], (route, scheme, theme)
 
     reduced = browser.execute_script(
         "return window.matchMedia('(prefers-reduced-motion: reduce)').matches"
@@ -67,7 +79,7 @@ def check_route(browser, route: str, expected_heading: str) -> None:
     assert outline[0] != "none" and float(outline[1].replace("px", "")) >= 2, (route, outline)
 
     active.send_keys(Keys.ENTER)
-    assert browser.current_url.endswith("#main-content"), browser.current_url
+    WebDriverWait(browser, 5).until(lambda b: b.current_url.endswith("#main-content"))
 
     severe = [
         item
@@ -77,9 +89,19 @@ def check_route(browser, route: str, expected_heading: str) -> None:
     assert not severe, f"{route} browser errors: {severe}"
 
 
-for width, height in ((1280, 900), (320, 800)):
-    with driver(width, height) as browser:
-        for route, heading in ROUTES.items():
-            check_route(browser, route, heading)
+for scheme in ("light", "dark"):
+    for width, height in ((1280, 900), (320, 800)):
+        with driver(width, height) as browser:
+            browser.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
+                "width": width, "height": height, "deviceScaleFactor": 1, "mobile": False,
+            })
+            browser.execute_cdp_cmd("Emulation.setEmulatedMedia", {
+                "features": [
+                    {"name": "prefers-color-scheme", "value": scheme},
+                    {"name": "prefers-reduced-motion", "value": "reduce"},
+                ],
+            })
+            for route, heading in ROUTES.items():
+                check_route(browser, route, heading, scheme, width)
 
 print("browser smoke passed")
