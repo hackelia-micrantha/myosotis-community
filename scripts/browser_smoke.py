@@ -50,7 +50,9 @@ def check_route(browser, route: str, expected_heading: str, scheme: str, width: 
     )
     assert contained, f"{route} overflows the viewport"
 
-    actual_width = browser.execute_script("return document.documentElement.clientWidth")
+    # The layout viewport includes the scrollbar; the separate overflow check
+    # uses clientWidth to measure the actual available content area.
+    actual_width = browser.execute_script("return window.innerWidth")
     assert actual_width == width, (route, actual_width, width)
 
     theme = browser.execute_script(
