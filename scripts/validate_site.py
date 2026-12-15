@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -77,6 +78,10 @@ for page in PAGES:
 
     if root.attrib.get("lang") != "en":
         fail(f"{page.relative_to(ROOT)} must declare html lang=en")
+    if root.attrib.get("data-phyllotaxis-profile") != "utility" or "data-phyllotaxis-scheme" in root.attrib:
+        fail(f"{page.relative_to(ROOT)} must use Utility with system theme selection")
+    if any(node.tag == "script" or any(attr.lower().startswith("on") for attr in node.attrib) for node in root.iter()):
+        fail(f"{page.relative_to(ROOT)} must remain script-free")
     mains = root.findall(".//main")
     h1s = root.findall(".//h1")
     if len(mains) != 1:
@@ -109,8 +114,8 @@ for page in PAGES:
         for node in root.iter("link")
         if node.attrib.get("rel") == "stylesheet"
     ]
-    if stylesheets != ["assets/styles.css"]:
-        fail(f"{page.relative_to(ROOT)} must load only the local assets/styles.css stylesheet")
+    if stylesheets != ["assets/phyllotaxis/chroma.css", "assets/styles.css"]:
+        fail(f"{page.relative_to(ROOT)} must load only the local Chroma and consumer stylesheets")
 
     if "fonts.googleapis.com" in text or "fonts.gstatic.com" in text:
         fail(f"{page.relative_to(ROOT)} must not depend on external font services")
@@ -167,23 +172,67 @@ for required in (
     if required not in css:
         fail(f"{css_path.relative_to(ROOT)} missing required accessibility contract: {required}")
 
-contrast_pairs = (
-    ("--text", "--bg", 4.5),
-    ("--muted", "--bg", 4.5),
-    ("--accent", "--bg", 4.5),
-)
-for foreground_name, background_name, minimum in contrast_pairs:
-    foreground = css_variable(css, foreground_name)
-    background = css_variable(css, background_name)
-    if foreground is None or background is None:
-        fail(f"missing contrast token {foreground_name} or {background_name}")
-        continue
-    ratio = contrast_ratio(foreground, background)
-    if ratio < minimum:
-        fail(
-            f"contrast {foreground_name} on {background_name} is {ratio:.2f}:1; "
-            f"requires at least {minimum:.1f}:1"
+# Bind the shipped static assets to the independently acquired package receipt.
+package_name = "@micrantha/phyllotaxis"
+version = "0.1.0-alpha.3"
+manifest = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+lock = json.loads((ROOT / "package-lock.json").read_text(encoding="utf-8"))
+entry = lock.get("packages", {}).get("node_modules/" + package_name, {})
+if manifest.get("dependencies") != {package_name: version} or entry.get("version") != version:
+    fail("Phyllotaxis must be pinned to the verified release")
+if entry.get("integrity") != "sha512-tEnUPBx4+eocV1cQZ2MKqFno/mPERBdVO6QEnjf7q+pF1bPcEDhlKSHwI1lB1vAJia21GTLcZuY/GuiPaOrW3w==":
+    fail("Phyllotaxis package integrity differs from the verified receipt")
+if entry.get("resolved") != "https://registry.npmjs.org/@micrantha/phyllotaxis/-/phyllotaxis-0.1.0-alpha.3.tgz":
+    fail("Phyllotaxis package source differs from the verified receipt")
+for filename, digest in (
+    ("chroma.css", "1228812a080054ae901b13a7c984f92f6e801de135a8e8cec52c8fbe3849c1d5"),
+    ("LICENSE.txt", "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"),
+):
+    path = WEB / "assets" / "phyllotaxis" / filename
+    if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+        fail(f"{path.relative_to(ROOT)} differs from the verified npm artifact")
+
+chroma_path = WEB / "assets" / "phyllotaxis" / "chroma.css"
+chroma = chroma_path.read_text(encoding="utf-8")
+for token in tinycss2.parse_stylesheet(chroma, skip_comments=True, skip_whitespace=True):
+    if token.type == "error":
+        fail(f"{chroma_path.relative_to(ROOT)} CSS parse error: {token.message}")
+
+# The first palette in the pinned Chroma asset is Utility. Consumer tones
+# are literal light-dark pairs; check both rather than only the light theme.
+for scheme, index in (("light", 0), ("dark", 1)):
+    palette = {
+        role: css_variable(chroma, f"--pt-chroma-{scheme}-{role}")
+        for role in ("canvas", "surface", "text", "text-muted", "link", "link-visited")
+    }
+    backgrounds = [palette["canvas"], palette["surface"]]
+    for name in ("surface-blue", "surface-green", "surface-amber", "surface-lilac",
+                 "section-heading", "interactive-hover"):
+        match = re.search(
+            rf"--myosotis-{name}:\s*light-dark\((#[0-9a-fA-F]{{6}}),\s*(#[0-9a-fA-F]{{6}})\)",
+            css,
         )
+        if match is None:
+            fail(f"missing consumer palette {name}")
+        else:
+            backgrounds.append(match.group(index + 1))
+    for role in ("text", "text-muted", "link", "link-visited"):
+        for background in backgrounds:
+            foreground = palette[role]
+            if not foreground or not background:
+                fail(f"{scheme}: missing contrast token {role}")
+            elif contrast_ratio(foreground, background) < 4.5:
+                fail(f"{scheme}: contrast {role} {foreground} on {background} is below AA")
+    note = []
+    for role in ("text", "background"):
+        match = re.search(
+            rf"--myosotis-note-{role}:\s*light-dark\((#[0-9a-fA-F]{{6}}),\s*(#[0-9a-fA-F]{{6}})\)",
+            css,
+        )
+        if match:
+            note.append(match.group(index + 1))
+    if len(note) != 2 or contrast_ratio(*note) < 4.5:
+        fail(f"{scheme}: note contrast is below AA or palette missing")
 
 wrangler_text = (ROOT / "wrangler.jsonc").read_text(encoding="utf-8")
 try:
@@ -242,7 +291,7 @@ private_repo = re.compile(r"github\.com/hackelia-micrantha/myosotis(?:[/?#\"'<>]
 for path in ROOT.rglob("*"):
     if not path.is_file() or path.suffix not in TEXT_SUFFIXES:
         continue
-    if any(part in {".git", "result"} for part in path.parts):
+    if any(part in {".git", "result", "node_modules"} for part in path.parts):
         continue
     text = path.read_text(encoding="utf-8", errors="replace")
     for bad in bad_names:

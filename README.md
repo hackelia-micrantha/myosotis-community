@@ -30,7 +30,7 @@ Myosotis is currently a draft specification and early implementation effort. The
 
 ## Website
 
-The static website lives in [`web/`](web/) and is deployed as a build-free Cloudflare Worker asset site.
+The static website lives in [`web/`](web/) and is deployed as a build-free Cloudflare Worker asset site. The shared Phyllotaxis Chroma stylesheet is vendored byte-for-byte from the exact npm release pinned in `package-lock.json`; see [site validation](docs/site-validation.md).
 
 Deployment configuration is defined by the repository-root [`wrangler.jsonc`](wrangler.jsonc), with `./web` as the asset directory.
 
